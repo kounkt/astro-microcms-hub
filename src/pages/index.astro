@@ -62,7 +62,7 @@ const hero = pic('hero');
     <h2>牧場のこと</h2>
     <dl>
       <div><dt>所在地</dt><dd>山のふもとの小さな牧場（見本のため住所は入れていません）</dd></div>
-      <div><dt>ひらく日</dt><dd>水・木・金・土曜日と、第1・第3日曜日</dd></div>
+      <div><dt>ひらく日</dt><dd>曜日と時間をここに載せます</dd></div>
       <div><dt>動物取扱業の登録</dt><dd>種別、登録番号、登録日、有効期限、責任者の名前をここに載せます</dd></div>
       <div><dt>SNS</dt><dd>Instagram、Facebook への入口をここに置きます</dd></div>
     </dl>
@@ -131,12 +131,12 @@ dt{font-weight:700;color:var(--hay)}
 dialog{border:0;border-radius:18px;padding:30px;max-width:min(430px,calc(100vw - 40px));color:var(--ink)}dialog::backdrop{background:rgba(10,24,28,.6)}
 .dw{font:900 24px/1.4 var(--h)}#dp{margin:10px 0 20px}
 @media (max-width:760px){
-nav a[href="#place"]{display:none}.name{font-size:18px}nav .btn{padding:10px 16px}nav a{font-size:15px}
-.hero{height:calc(100svh - 176px);min-height:420px;max-height:600px}.hero img{object-position:76% 50%}
+.name{font-size:17px}nav .btn{padding:10px 13px}nav{gap:11px}nav a{font-size:14px}
+.hero{height:calc(100svh - 330px);min-height:318px;max-height:480px}.hero img{object-position:86% 50%}
 .hero::after{background:linear-gradient(180deg,rgba(14,32,42,.72) 0,rgba(14,32,42,.42) 40%,rgba(14,32,42,0) 66%)}
-.say{top:26px;transform:none;max-width:none;right:var(--g)}h1{font-size:clamp(28px,8.3vw,44px)}.say p{margin-top:10px;max-width:9em;font-size:16px;line-height:1.7}.pick{gap:6px}.pick button{padding:9px 12px}
+.doors h2{padding-block:20px 14px;font-size:27px}.say{top:20px;transform:none;max-width:none;right:var(--g)}h1{font-size:clamp(28px,8.3vw,44px)}.say p{margin-top:8px;max-width:9em;font-size:16px;line-height:1.7}.pick{gap:6px}.pick button{padding:9px 12px}
 .doors ul{grid-template-columns:1fr 1fr;grid-auto-rows:auto}
-.d.learn,.d.play,.d.help,.d.think{grid-column:1/3;grid-row:auto}.d.learn{min-height:340px}.d.play,.d.help{min-height:250px}
+.d.learn,.d.play,.d.help,.d.think{grid-column:1/3;grid-row:auto}.d.learn{min-height:360px}.d.learn a{justify-content:flex-start;background:linear-gradient(180deg,rgba(10,24,28,.78) 0,rgba(10,24,28,.6) 42%,rgba(10,24,28,0) 74%)}.d.learn img{object-position:62% 50%}.d.play,.d.help{min-height:250px}
 .d.line,.d.book{grid-column:auto;min-height:210px}.d.line a,.d.book a{padding:18px 16px}
 .d.line strong,.d.book strong{font-size:21px}.d.line .tx,.d.book .tx{font-size:15px}
 footer dl{grid-template-columns:1fr}
