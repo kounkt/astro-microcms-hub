@@ -1,0 +1,1 @@
+{"name":"astro-microcms-hub","type":"module","version":"1.0.0","private":true,"license":"MIT","scripts":{"dev":"astro dev","build":"astro build","preview":"astro preview","test":"node --test"},"dependencies":{"astro":"^7.5.5"}}

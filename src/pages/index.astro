@@ -1,0 +1,144 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import NewsItem from '../components/NewsItem.astro';
+import '../components/news.css';
+import { site, doors } from '../data/site.js';
+import sample from '../data/news.sample.json';
+import { getNews, KINDS } from '../lib/news.js';
+
+const news = await getNews({ serviceId: import.meta.env.MICROCMS_SERVICE_ID, apiKey: import.meta.env.MICROCMS_API_KEY, sample });
+const pics = import.meta.glob('../images/*.webp', { eager: true });
+const pic = (n) => pics[`../images/${n}.webp`]?.default;
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const font = site.name + site.lead.join('') + site.ask + doors.map((d) => d.title).join('') + 'お知らせ牧場のこと';
+const hero = pic('hero');
+---
+<Base title={`${site.lead.join('')}｜牧場サイトのトップの見本`} description="馬とくらす学びの場の、1ページのトップの見本です。AstroとmicroCMSの形で作っています。牧場は架空、写真は生成した画像です。" font={font}>
+  <p class="note">これは見本です。牧場は架空で、写真は生成した画像です。</p>
+  <header>
+    <a class="name" href={base}>{site.name}</a>
+    <nav aria-label="ページ内"><a href="#news">お知らせ</a><a href="#place">場所</a><a class="btn" href="#doors" data-door="line">相談する</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      {hero && <Image src={hero} alt="木の柵の向こうから、こちらを見つめる栗毛の馬" widths={[640, 960, 1440]} sizes="100vw" loading="eager" decoding="sync" fetchpriority="high" quality={62} />}
+      <div class="say">
+        <h1>{site.lead.map((l) => <span class="k">{l}</span>)}</h1>
+        <p>{site.sub.map((l) => <span class="k">{l}</span>)}</p>
+      </div>
+    </section>
+
+    <section class="doors" id="doors">
+      <h2>{site.ask}</h2>
+      <ul>
+        {doors.map((d) => (
+          <li class={`d ${d.id}`}>
+            {d.photo && pic(d.photo) && <Image src={pic(d.photo)} alt="" widths={[400, 760, 1100]} sizes={d.id === 'learn' ? '(max-width:760px) 100vw, 58vw' : '(max-width:760px) 100vw, 42vw'} quality={60} />}
+            <a id={`to-${d.id}`} href={d.url || '#doors'} data-door={d.url ? undefined : d.id}>
+              <span class="who">{d.who}</span>
+              <strong>{d.title}</strong>
+              <span class="tx">{d.text}</span>
+              <span class="to">{d.to}<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="info" id="news">
+      <div class="hd">
+        <h2>お知らせ</h2>
+        <div class="pick" role="group" aria-label="種類で選ぶ">
+          {['すべて', ...KINDS].map((k, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-pick={k}>{k}</button>)}
+        </div>
+      </div>
+      <ul class="news">{news.map((n) => <NewsItem n={n} />)}</ul>
+      <p class="staff">このお知らせは、スタッフの方がスマートフォンから足せます。<a href={`${base}update/`}>更新の流れを試す</a></p>
+    </section>
+  </main>
+
+  <footer id="place">
+    <h2>牧場のこと</h2>
+    <dl>
+      <div><dt>所在地</dt><dd>山のふもとの小さな牧場（見本のため住所は入れていません）</dd></div>
+      <div><dt>ひらく日</dt><dd>水・木・金・土曜日と、第1・第3日曜日</dd></div>
+      <div><dt>動物取扱業の登録</dt><dd>種別、登録番号、登録日、有効期限、責任者の名前をここに載せます</dd></div>
+      <div><dt>SNS</dt><dd>Instagram、Facebook への入口をここに置きます</dd></div>
+    </dl>
+  </footer>
+
+  <dialog id="dest" aria-labelledby="dt"><p class="dw" id="dt"></p><p id="dp"></p><form method="dialog"><button class="btn">見本にもどる</button></form></dialog>
+</Base>
+
+<script is:inline define:vars={{ dest: Object.fromEntries(doors.map((d) => [d.id, [d.title, d.to]])) }}>
+  const box = document.getElementById('dest');
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-door]');
+    if (a) {
+      e.preventDefault();
+      const [title, to] = dest[a.dataset.door];
+      document.getElementById('dt').textContent = title;
+      document.getElementById('dp').textContent = `公開する時は、ここから「${to}」へ移ります。見本なので、行き先はつないでいません。`;
+      box.showModal();
+    }
+    if (e.target === box) box.close();
+    const b = e.target.closest('[data-pick]');
+    if (b) {
+      document.querySelectorAll('[data-pick]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      document.querySelectorAll('.news li').forEach((li) => { li.hidden = b.dataset.pick !== 'すべて' && li.dataset.kind !== b.dataset.pick; });
+    }
+  });
+</script>
+
+<style>
+header{height:68px;padding-inline:var(--g);display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--white)}
+.name{font:900 21px/1.3 var(--h);text-decoration:none;white-space:nowrap}
+nav{display:flex;align-items:center;gap:clamp(14px,2.4vw,34px)}nav a:not(.btn){text-decoration:none;font-weight:700;white-space:nowrap;padding:10px 0}nav a:not(.btn):hover{color:var(--coat)}
+nav .btn{padding:10px 22px}
+.hero{position:relative;height:calc(100svh - 190px);min-height:460px;max-height:820px;background:#c9d6da;overflow:hidden}
+.hero img{position:absolute;inset:0;object-position:70% 40%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,32,42,.62) 0,rgba(14,32,42,.4) 40%,rgba(14,32,42,0) 66%)}
+.say{z-index:1;color:#fff;position:absolute;left:var(--g);top:50%;transform:translateY(-54%);max-width:54%}
+h1{font-size:clamp(38px,4.9vw,78px);line-height:1.25;letter-spacing:.01em}h1 .k{display:block;white-space:nowrap}
+.say p{margin-top:18px;font-size:clamp(17px,1.35vw,20px);font-weight:600;max-width:21em}
+.doors h2{padding:clamp(28px,4vw,52px) var(--g) clamp(18px,2.2vw,30px);font-size:clamp(30px,3.6vw,54px)}
+.doors ul{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:minmax(250px,auto)}
+.d{position:relative;overflow:hidden;display:grid}
+.d.learn{grid-column:1/8;grid-row:1/3}.d.play{grid-column:8/13}.d.line{grid-column:8/13}
+.d.book{grid-column:1/5}.d.help{grid-column:5/9}.d.think{grid-column:9/13}
+.d img{position:absolute;inset:0;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.d:hover img{transform:scale(1.035)}
+.d a{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(20px,2.2vw,34px);text-decoration:none}
+.d a:focus-visible{outline-offset:-6px;outline-color:#ffb703}
+.d:has(img) a{color:#fff;background:linear-gradient(0deg,rgba(10,24,28,.8) 0,rgba(10,24,28,.58) 42%,rgba(10,24,28,0) 82%)}
+.d.learn a{background:linear-gradient(0deg,rgba(10,24,28,.74) 0,rgba(10,24,28,.5) 34%,rgba(10,24,28,0) 60%)}
+.who{font-weight:700;font-size:15px;line-height:1.5}
+.d strong{font:900 clamp(23px,2vw,31px)/1.35 var(--h);margin-top:2px}.learn strong{font-size:clamp(28px,3.4vw,52px)}
+.tx{margin-top:6px;font-size:16px;line-height:1.7;max-width:26em}
+.to{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font-weight:700;font-size:15px;border-bottom:2px solid currentColor;padding-bottom:2px}
+.to svg{transition:transform .2s}.d:hover .to svg{transform:translate(3px,-3px)}
+.line{background:var(--pine);color:#fff}.book{background:var(--hay)}.think{background:var(--mist)}
+.info{padding:clamp(48px,7vw,96px) var(--g)}
+.hd{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 28px;margin-bottom:22px}
+.info h2,footer h2{font-size:clamp(26px,2.8vw,42px)}
+.pick{display:flex;flex-wrap:wrap;gap:8px}.pick button{border:1.5px solid var(--line);background:none;border-radius:999px;padding:9px 17px;font-weight:700;font-size:15px;line-height:1.4;cursor:pointer}
+.pick button:hover{border-color:var(--coat)}.pick [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.staff{margin-top:24px;color:var(--mute)}.staff a{color:var(--coat2);font-weight:700}
+footer{background:var(--ink);color:#e6eff1;padding:clamp(44px,6vw,84px) var(--g)}
+footer dl{margin-top:20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px clamp(28px,5vw,80px)}
+dt{font-weight:700;color:var(--hay)}
+dialog{border:0;border-radius:18px;padding:30px;max-width:min(430px,calc(100vw - 40px));color:var(--ink)}dialog::backdrop{background:rgba(10,24,28,.6)}
+.dw{font:900 24px/1.4 var(--h)}#dp{margin:10px 0 20px}
+@media (max-width:760px){
+nav a[href="#place"]{display:none}.name{font-size:18px}nav .btn{padding:10px 16px}nav a{font-size:15px}
+.hero{height:calc(100svh - 176px);min-height:420px;max-height:600px}.hero img{object-position:76% 50%}
+.hero::after{background:linear-gradient(180deg,rgba(14,32,42,.72) 0,rgba(14,32,42,.42) 40%,rgba(14,32,42,0) 66%)}
+.say{top:26px;transform:none;max-width:none;right:var(--g)}h1{font-size:clamp(28px,8.3vw,44px)}.say p{margin-top:10px;max-width:9em;font-size:16px;line-height:1.7}.pick{gap:6px}.pick button{padding:9px 12px}
+.doors ul{grid-template-columns:1fr 1fr;grid-auto-rows:auto}
+.d.learn,.d.play,.d.help,.d.think{grid-column:1/3;grid-row:auto}.d.learn{min-height:340px}.d.play,.d.help{min-height:250px}
+.d.line,.d.book{grid-column:auto;min-height:210px}.d.line a,.d.book a{padding:18px 16px}
+.d.line strong,.d.book strong{font-size:21px}.d.line .tx,.d.book .tx{font-size:15px}
+footer dl{grid-template-columns:1fr}
+}
+</style>

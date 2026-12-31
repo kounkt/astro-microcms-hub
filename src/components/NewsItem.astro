@@ -1,0 +1,10 @@
+---
+const { n } = Astro.props;
+const [y, m, d] = n.date.split('-').map(Number);
+---
+<li data-kind={n.kind}>
+  <details>
+    <summary><time datetime={n.date}>{y}.{m}.{d}</time><span class="kind">{n.kind}</span><span class="t">{n.title}</span></summary>
+    <p>{n.body}{n.link && <a href={n.link}>くわしく見る</a>}</p>
+  </details>
+</li>

@@ -1,0 +1,4 @@
+# 古い頁              新しい行き先                      301＝ずっと移った
+/alternative/*        https://note.com/example/n/xxxx   301
+/price/*              https://booking.example.com/      301
+/inquiry/*            /                                 301

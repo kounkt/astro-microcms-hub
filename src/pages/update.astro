@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import NewsItem from '../components/NewsItem.astro';
+import '../components/news.css';
+import sample from '../data/news.sample.json';
+import { sortNews, KINDS } from '../lib/news.js';
+const news = sortNews(sample.contents).slice(0, 3);
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+---
+<Base title="お知らせの更新を試す｜牧場サイトの見本" description="スタッフの方がスマートフォンからお知らせを足す流れを試す見本です。入力した内容は保存も送信もされません。" font="入れるのは、この4つだけ。サイトではこう出ます">
+  <p class="note">これは見本です。入れた内容は、保存も送信もされません。</p>
+  <main>
+    <p><a class="back" href={`${base}#news`}>牧場のトップへもどる</a></p>
+    <h1>入れるのは、<span class="k">この4つだけ。</span></h1>
+    <p class="lead">公開する時は、microCMSの画面に同じ4つの欄を用意します。「公開」を押すとサイトが自動で作り直され、トップに並びます。</p>
+    <div class="two">
+      <form id="f">
+        <label>種類<select name="kind">{KINDS.map((k) => <option>{k}</option>)}</select></label>
+        <label>日付<input type="date" name="date" value="2026-12-31" required></label>
+        <label>題<input name="title" value="大雪のため、9日（土）の活動はお休みします" maxlength="60" required></label>
+        <label>本文<textarea name="body" rows="4" maxlength="400">道が安全になりしだい、このお知らせでご案内します。馬たちは小屋で元気に過ごしています。</textarea></label>
+        <button class="btn">公開する</button>
+        <p id="st" role="status"></p>
+      </form>
+      <section aria-labelledby="pv"><h2 id="pv">サイトではこう出ます</h2><ul class="news">{news.map((n) => <NewsItem n={n} />)}</ul></section>
+    </div>
+  </main>
+</Base>
+<template id="row"><NewsItem n={{ date: '2027-01-01', kind: 'お知らせ', title: '', body: '' }} /></template>
+<script>
+  import { normalize } from '../lib/news.js';
+  const f = document.querySelector<HTMLFormElement>('#f')!;
+  f.kind.value = 'お休み';
+  f.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const n = normalize(Object.fromEntries(new FormData(f)));
+    const st = document.querySelector('#st')!;
+    if (!n) { st.textContent = '題と日付を入れてください。'; return; }
+    const li = (document.querySelector('#row') as HTMLTemplateElement).content.querySelector('li')!.cloneNode(true) as HTMLElement;
+    li.dataset.kind = n.kind;
+    li.className = 'new';
+    const t = li.querySelector('time')!;
+    t.dateTime = n.date; t.textContent = n.date.split('-').map(Number).join('.');
+    li.querySelector('.kind')!.textContent = n.kind;
+    li.querySelector('.t')!.textContent = n.title;
+    li.querySelector('p')!.textContent = n.body;
+    const ul = document.querySelector('.news')!;
+    const next = [...ul.children].find((x) => x.querySelector('time')!.dateTime <= n.date);
+    ul.insertBefore(li, next ?? null);
+    st.textContent = '足しました。日付の新しい順に並びます。';
+    if (matchMedia('(max-width:860px)').matches) li.scrollIntoView({ block: 'center' });
+  });
+</script>
+<style>
+main{padding:clamp(24px,4vw,56px) var(--g) clamp(56px,8vw,110px)}
+.back{color:var(--coat2);font-weight:700}
+h1{font-size:clamp(32px,5vw,72px);margin-top:18px}.lead{margin-top:14px;max-width:40em}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:clamp(28px,5vw,80px);margin-top:36px;align-items:start}
+form{background:var(--mist);border-radius:18px;padding:clamp(20px,2.4vw,34px);display:grid;gap:18px}
+label{display:grid;gap:6px;font-weight:700}
+input,select,textarea{width:100%;min-height:48px;border:1.5px solid #8fa5ab;border-radius:9px;background:#fff;padding:10px 13px;font-weight:400;font-size:17px;line-height:1.6}
+textarea{resize:vertical}#st{min-height:1.8em;font-weight:700;color:var(--pine)}
+h2{font-size:clamp(22px,2vw,30px);margin-bottom:16px}
+@media (max-width:860px){.two{grid-template-columns:1fr}}
+</style>
